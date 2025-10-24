@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Generator - Debug Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #333; }
+        h2 { color: #666; margin-top: 0; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.danger { background-color: #dc3545; }
+        button.danger:hover { background-color: #c82333; }
+        button.success { background-color: #28a745; }
+        button.success:hover { background-color: #218838; }
+        .result {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.success { background-color: #d4edda; color: #155724; }
+        .status.error { background-color: #f8d7da; color: #721c24; }
+        .input-group {
+            margin: 10px 0;
+        }
+        .input-group label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+        }
+        .input-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Exam Generator - Debug Test Page</h1>
+
+    <div class="container">
+        <h2>1. Check if Admin User Exists</h2>
+        <button onclick="checkAdmin()">Check Admin User</button>
+        <div id="adminResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>2. List All Teachers</h2>
+        <button onclick="listTeachers()">List All Teachers</button>
+        <div id="teachersResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>3. Test Password</h2>
+        <div class="input-group">
+            <label>Username:</label>
+            <input type="text" id="testUsername" value="admin" />
+        </div>
+        <div class="input-group">
+            <label>Password:</label>
+            <input type="password" id="testPassword" value="admin123" />
+        </div>
+        <button onclick="testPassword()">Test Password</button>
+        <div id="passwordResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>4. Create Admin User (if missing)</h2>
+        <button class="success" onclick="createAdmin()">Create Admin User</button>
+        <div id="createResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>5. Try Login</h2>
+        <div class="input-group">
+            <label>Username:</label>
+            <input type="text" id="loginUsername" value="admin" />
+        </div>
+        <div class="input-group">
+            <label>Password:</label>
+            <input type="password" id="loginPassword" value="admin123" />
+        </div>
+        <button class="success" onclick="tryLogin()">Login</button>
+        <div id="loginResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>Quick Links</h2>
+        <button onclick="window.open('/swagger-ui/index.html', '_blank')">Open Swagger UI</button>
+        <button onclick="window.open('/v3/api-docs', '_blank')">Open API Docs</button>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        async function makeRequest(url, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+                const response = await fetch(url, options);
+                const data = await response.json();
+                return { success: response.ok, status: response.status, data };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function showResult(elementId, result) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.textContent = JSON.stringify(result, null, 2);
+        }
+
+        async function checkAdmin() {
+            const result = await makeRequest(`${API_BASE}/api/debug/check-admin`);
+            showResult('adminResult', result);
+
+            if (result.success && result.data.exists) {
+                alert('✅ Admin user exists!');
+            } else if (result.success && !result.data.exists) {
+                alert('❌ Admin user does NOT exist. Click "Create Admin User" button.');
+            }
+        }
+
+        async function listTeachers() {
+            const result = await makeRequest(`${API_BASE}/api/debug/teachers/count`);
+            showResult('teachersResult', result);
+
+            if (result.success) {
+                const count = result.data.count;
+                alert(`Found ${count} teacher(s) in database`);
+            }
+        }
+
+        async function testPassword() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+
+            const result = await makeRequest(
+                `${API_BASE}/api/debug/test-password?username=${username}&password=${password}`,
+                'POST'
+            );
+            showResult('passwordResult', result);
+
+            if (result.success && result.data.matches) {
+                alert('✅ Password matches! You should be able to login.');
+            } else if (result.success && !result.data.matches) {
+                alert('❌ Password does NOT match! There\'s a password issue.');
+            } else if (result.data && result.data.error) {
+                alert('❌ ' + result.data.error);
+            }
+        }
+
+        async function createAdmin() {
+            if (!confirm('Create admin user with username="admin" and password="admin123"?')) {
+                return;
+            }
+
+            const result = await makeRequest(`${API_BASE}/api/debug/create-admin`, 'POST');
+            showResult('createResult', result);
+
+            if (result.success && result.data.status === 'success') {
+                alert('✅ Admin user created successfully!\nUsername: admin\nPassword: admin123');
+            } else if (result.data && result.data.message) {
+                alert(result.data.message);
+            }
+        }
+
+        async function tryLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const result = await makeRequest(
+                `${API_BASE}/api/auth/login`,
+                'POST',
+                { username, password }
+            );
+            showResult('loginResult', result);
+
+            if (result.success && result.data.token) {
+                alert('✅ LOGIN SUCCESSFUL!\n\nYour JWT Token:\n' + result.data.token.substring(0, 50) + '...');
+            } else {
+                alert('❌ Login failed: ' + (result.data?.message || result.error || 'Unknown error'));
+            }
+        }
+
+        // Auto-run check on page load
+        window.onload = function() {
+            console.log('Debug page loaded. Testing connection...');
+            checkAdmin();
+        };
+    </script>
+</body>
+</html>
+

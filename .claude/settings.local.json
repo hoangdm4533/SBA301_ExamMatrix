@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(mvn clean:*)",
+      "Bash(mvn compile:*)",
+      "Bash(mysql:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(net start:*)",
+      "Bash(sc query:*)",
+      "Bash(\"C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe\" -u root -p12345 -e \"SHOW DATABASES;\")",
+      "Bash(\"C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe\" -u root -p12345 -D exam_sba -e \"SHOW TABLES;\")",
+      "Bash(\"C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe\" -u root -p12345 exam_sba -e \"INSERT INTO teachers (username, password, full_name, email) VALUES \n(''admin'', ''$2a$10$dXJ3SW6G7P4gEBvH6AsEmObW3.lR/zqLVVXt4C7ZQP8yV.eGD8j2K'', ''Administrator'', ''admin@exam.com''),\n(''teacher1'', ''$2a$10$dXJ3SW6G7P4gEBvH6AsEmObW3.lR/zqLVVXt4C7ZQP8yV.eGD8j2K'', ''Nguyễn Văn An'', ''teacher1@exam.com''),\n(''teacher2'', ''$2a$10$dXJ3SW6G7P4gEBvH6AsEmObW3.lR/zqLVVXt4C7ZQP8yV.eGD8j2K'', ''Trần Thị Bình'', ''teacher2@exam.com'');\")",
+      "Bash(\"C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe\" -u root -p12345 -D exam_sba -e \"SELECT username FROM teachers;\")",
+      "Bash(curl:*)",
+      "Bash(mvn exec:java:*)",
+      "Bash(javac:*)",
+      "Bash(java:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
